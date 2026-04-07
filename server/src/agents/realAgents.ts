@@ -42,8 +42,12 @@ function getAnthropic(): Anthropic {
 
 // ─── GPT Agent — OpenAI GPT-4o ──────────────────────────────────────
 
-export async function runGptAgent(taskTitle: string): Promise<AgentResult> {
+export async function runGptAgent(taskTitle: string, researchData?: string): Promise<AgentResult> {
   console.log('[Real Agent] GPT Agent starting — Model: gpt-4o');
+
+  const researchContext = researchData
+    ? `\n\nBELOW IS REAL RESEARCH DATA collected from Google and YouTube. Use this data to inform your ideas — reference trending topics, popular video formats, common questions people ask, and competitor content angles:\n\n${researchData}\n\nUse the research data above to make your ideas MORE relevant, data-driven, and aligned with what's actually trending in the market.`
+    : '';
 
   const response = await getOpenAI().chat.completions.create({
     model: 'gpt-4o',
@@ -66,6 +70,7 @@ Your job is to generate raw short-form content ideas. For each idea, provide:
 
 Generate 10 unique content ideas. Be creative, practical, and focused on stopping the scroll.
 Focus on pain points: inconsistent stroke, cue ball control, plateauing skill level, wasted practice time.
+${researchContext}
 
 Output format: plain text, numbered IDEA 01 through IDEA 10.`,
       },

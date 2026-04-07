@@ -10,25 +10,32 @@ import { RoomConfig } from './types/index';
 
 const ROOMS: RoomConfig[] = [
   {
+    id: 'research',
+    name: 'Research Room',
+    agentName: 'Research Agent',
+    role: 'Thu thập dữ liệu từ Google + YouTube — tìm xu hướng, câu hỏi thường gặp, video phổ biến để làm nền tảng ý tưởng.',
+    number: 1,
+  },
+  {
     id: 'gpt',
     name: 'Idea Room',
     agentName: 'GPT Agent',
-    role: 'Phân tích brief và tạo 10-20 ý tưởng content ngắn với hook và visual concept cho sản phẩm billiard training.',
-    number: 1,
+    role: 'Dựa trên dữ liệu nghiên cứu, tạo 10 ý tưởng content ngắn với hook và visual concept.',
+    number: 2,
   },
   {
     id: 'claude',
     name: 'Script Room',
     agentName: 'Claude Agent',
     role: 'Chọn 5 ý tưởng mạnh nhất, viết thành script video ngắn hoàn chỉnh với hook, body copy và CTA.',
-    number: 2,
+    number: 3,
   },
   {
     id: 'boss',
     name: 'Review Room',
     agentName: 'Boss Agent',
     role: 'Đánh giá script theo tiềm năng chuyển đổi, xếp hạng và xây dựng kế hoạch thực thi.',
-    number: 3,
+    number: 4,
   },
 ];
 
@@ -92,7 +99,7 @@ function App() {
         <div className="flex flex-col gap-6 h-full">
 
           {/* Office rooms */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <AnimatePresence>
               {ROOMS.map((room) => (
                 <OfficeRoom

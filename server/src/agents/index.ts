@@ -15,6 +15,7 @@
 
 import * as mockAgents from './mockAgents.js';
 import * as realAgents from './realAgents.js';
+import { runResearchAgent as realResearch, runMockResearchAgent as mockResearch } from './researchAgent.js';
 import { AgentResult } from '../types/index.js';
 
 // Lazy check — env var is read at call time, not at import time
@@ -26,8 +27,13 @@ export function isRealMode(): boolean {
   return getMode() === 'real';
 }
 
-export async function runGptAgent(taskTitle: string): Promise<AgentResult> {
-  if (getMode() === 'real') return realAgents.runGptAgent(taskTitle);
+export async function runResearchAgent(taskTitle: string): Promise<AgentResult> {
+  if (getMode() === 'real') return realResearch(taskTitle);
+  return mockResearch(taskTitle);
+}
+
+export async function runGptAgent(taskTitle: string, researchData?: string): Promise<AgentResult> {
+  if (getMode() === 'real') return realAgents.runGptAgent(taskTitle, researchData);
   return mockAgents.runGptAgent(taskTitle);
 }
 

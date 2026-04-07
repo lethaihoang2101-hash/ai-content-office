@@ -10,6 +10,7 @@ interface TaskCardProps {
 const statusColors: Record<string, string> = {
   'chờ xử lý': 'text-gray-400 bg-gray-800',
   'đang chuyển...': 'text-yellow-400 bg-yellow-900/30',
+  'đang thu thập...': 'text-cyan-400 bg-cyan-900/30',
   'đang xử lý': 'text-blue-400 bg-blue-900/30',
   'bàn giao': 'text-purple-400 bg-purple-900/30',
   'hoàn tất': 'text-amber-400 bg-amber-900/30',
@@ -20,6 +21,7 @@ const statusColors: Record<string, string> = {
 const statusDots: Record<string, string> = {
   'chờ xử lý': 'bg-gray-400',
   'đang chuyển...': 'bg-yellow-400 animate-ping',
+  'đang thu thập...': 'bg-cyan-400 animate-pulse',
   'đang xử lý': 'bg-blue-400 animate-pulse',
   'bàn giao': 'bg-purple-400 animate-ping',
   'hoàn tất': 'bg-amber-400 animate-pulse',

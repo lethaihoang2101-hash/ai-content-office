@@ -1,10 +1,11 @@
 /**
  * Workflow Orchestrator
  *
- * Controls the 3-step pipeline:
- *   Step 1: GPT Agent (Idea Room)   → OpenAI GPT-4o
- *   Step 2: Claude Agent (Script Room) → Claude Sonnet 4.6
- *   Step 3: Boss Agent (Review Room)   → Claude Opus 4.6
+ * Controls the 4-step pipeline:
+ *   Step 0: Research Agent (Research Room) → Serper.dev (Google + YouTube)
+ *   Step 1: GPT Agent (Idea Room)         → OpenAI GPT-4o
+ *   Step 2: Claude Agent (Script Room)    → Claude Sonnet 4.6
+ *   Step 3: Boss Agent (Review Room)      → Claude Opus 4.6
  *
  * All log messages are in Vietnamese with full diacritics.
  * Tracks and emits token usage (input/output) per agent.
@@ -13,7 +14,7 @@
 
 import { Server as SocketServer } from 'socket.io';
 import { v4 as uuidv4 } from 'uuid';
-import { runGptAgent, runClaudeAgent, runBossAgent } from '../agents/index.js';
+import { runResearchAgent, runGptAgent, runClaudeAgent, runBossAgent } from '../agents/index.js';
 import { updateTask, updateTaskState } from './taskService.js';
 import { RoomId, TaskState, TokenUsage } from '../types/index.js';
 
@@ -66,15 +67,41 @@ function isCreditError(error: unknown): boolean {
 
 export async function runWorkflow(io: SocketServer, taskId: string, taskTitle: string) {
   // Track which room is currently active for error handling
-  let currentRoom: RoomId = 'gpt';
+  let currentRoom: RoomId = 'research';
   // Track total tokens
   let totalIn = 0;
   let totalOut = 0;
 
   try {
-    // ─── STEP 1: GPT Agent ───────────────────────────────────────────
+    // ─── STEP 0: Research Agent ─────────────────────────────────────
     const shortTitle = taskTitle.length > 60 ? taskTitle.slice(0, 60) + '...' : taskTitle;
     emitLog(io, `Nhận task: "${shortTitle}"`, 'info');
+    emitLog(io, 'Chuyển sang phòng Nghiên cứu → Research Agent', 'info');
+    emitTaskUpdated(io, taskId, 'sent_to_research');
+    updateTaskState(taskId, 'sent_to_research');
+    emitRoomStatus(io, 'research', 'waiting');
+
+    await new Promise((r) => setTimeout(r, 800));
+
+    emitLog(io, 'Research Agent đang thu thập dữ liệu từ Google + YouTube...', 'info');
+    emitTaskUpdated(io, taskId, 'research_running');
+    updateTaskState(taskId, 'research_running');
+    emitRoomStatus(io, 'research', 'working');
+
+    currentRoom = 'research';
+    const researchResult = await runResearchAgent(taskTitle);
+
+    emitTokenUsage(io, 'research', researchResult.usage);
+    totalIn += researchResult.usage.inputTokens;
+    totalOut += researchResult.usage.outputTokens;
+    emitLog(io, `Research hoàn thành — dữ liệu đã thu thập ⟨in: ${formatTokens(researchResult.usage.inputTokens)} · out: ${formatTokens(researchResult.usage.outputTokens)}⟩`, 'success');
+    emitTaskUpdated(io, taskId, 'research_done');
+    updateTask(taskId, { state: 'research_done', researchOutput: researchResult.output });
+    emitRoomStatus(io, 'research', 'completed');
+
+    await new Promise((r) => setTimeout(r, 600));
+
+    // ─── STEP 1: GPT Agent ───────────────────────────────────────────
     emitLog(io, 'Chuyển sang phòng Ý tưởng → GPT Agent', 'info');
     emitTaskUpdated(io, taskId, 'sent_to_gpt');
     updateTaskState(taskId, 'sent_to_gpt');
@@ -82,13 +109,13 @@ export async function runWorkflow(io: SocketServer, taskId: string, taskTitle: s
 
     await new Promise((r) => setTimeout(r, 800));
 
-    emitLog(io, 'GPT đang tạo ý tưởng...', 'info');
+    emitLog(io, 'GPT đang tạo ý tưởng (dựa trên dữ liệu nghiên cứu)...', 'info');
     emitTaskUpdated(io, taskId, 'gpt_running');
     updateTaskState(taskId, 'gpt_running');
     emitRoomStatus(io, 'gpt', 'working');
 
     currentRoom = 'gpt';
-    const gptResult = await runGptAgent(taskTitle);
+    const gptResult = await runGptAgent(taskTitle, researchResult.output);
 
     emitTokenUsage(io, 'gpt', gptResult.usage);
     totalIn += gptResult.usage.inputTokens;
@@ -168,7 +195,7 @@ export async function runWorkflow(io: SocketServer, taskId: string, taskTitle: s
 
     if (isCreditError(error)) {
       // Credit error — stop gracefully with clear Vietnamese messages
-      const agentName = currentRoom === 'gpt' ? 'GPT' : currentRoom === 'claude' ? 'Claude' : 'Boss';
+      const agentName = currentRoom === 'research' ? 'Research' : currentRoom === 'gpt' ? 'GPT' : currentRoom === 'claude' ? 'Claude' : 'Boss';
       emitLog(io, `${agentName} lỗi — hết credit API`, 'error');
       emitLog(io, 'Workflow dừng — cần nạp thêm credit để tiếp tục', 'error');
       emitRoomStatus(io, currentRoom, 'credit_error');

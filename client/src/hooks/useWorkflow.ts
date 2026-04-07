@@ -12,12 +12,14 @@ import {
 } from '../types/index';
 
 const DEFAULT_ROOM_STATES: RoomStateMap = {
+  research: 'idle',
   gpt: 'idle',
   claude: 'idle',
   boss: 'idle',
 };
 
 const DEFAULT_TOKEN_USAGE: TokenUsageMap = {
+  research: null,
   gpt: null,
   claude: null,
   boss: null,

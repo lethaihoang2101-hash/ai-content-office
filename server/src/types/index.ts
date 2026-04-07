@@ -1,5 +1,8 @@
 export type TaskState =
   | 'created'
+  | 'sent_to_research'
+  | 'research_running'
+  | 'research_done'
   | 'sent_to_gpt'
   | 'gpt_running'
   | 'gpt_done'
@@ -14,12 +17,13 @@ export type TaskState =
 
 export type RoomStatus = 'idle' | 'waiting' | 'working' | 'completed' | 'error' | 'credit_error';
 
-export type RoomId = 'gpt' | 'claude' | 'boss';
+export type RoomId = 'research' | 'gpt' | 'claude' | 'boss';
 
 export interface Task {
   id: string;
   title: string;
   state: TaskState;
+  researchOutput?: string;
   gptOutput?: string;
   claudeOutput?: string;
   bossOutput?: string;
