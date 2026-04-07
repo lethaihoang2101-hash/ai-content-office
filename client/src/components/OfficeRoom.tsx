@@ -50,6 +50,7 @@ const statusConfig: Record<RoomStatus, { label: string; color: string; bg: strin
 };
 
 const roomColors: Record<string, { accent: string; number: string }> = {
+  research: { accent: 'text-teal-400', number: 'bg-teal-700/50 text-teal-300' },
   gpt: { accent: 'text-violet-400', number: 'bg-violet-700/50 text-violet-300' },
   claude: { accent: 'text-cyan-400', number: 'bg-cyan-800/50 text-cyan-300' },
   boss: { accent: 'text-amber-400', number: 'bg-amber-800/50 text-amber-300' },
